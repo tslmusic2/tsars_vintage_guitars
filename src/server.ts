@@ -1,6 +1,9 @@
 import express from 'express'
 import cors from 'cors'
 import { initializeDatabase } from './data/database.ts'
+import { productsRouter } from './routers/productRoutes.ts'
+import { authRouter } from './routers/authRoutes.ts'
+import type { Request, Response, NextFunction } from 'express'
 
 
 const PORT = 8009
@@ -9,12 +12,52 @@ const app = express()
 
 app.use(cors())
 app.use(express.json())
-
 await initializeDatabase()
 
-app.get('/api/health', (req, res) => {
-    res.json({message: 'server is running'})
+
+app.use('/api/products', productsRouter)
+
+app.use('/api/auth', authRouter)
+
+
+app.use((req, res) => {
+    res.status(404).json({message: 'endpoint not found'})
 })
+
+app.use((
+    err: unknown,
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
+
+    if (res.headersSent) {
+        next(err)
+        return
+    }
+
+    // Handle invalid JSON
+    if (
+        err instanceof SyntaxError &&
+        'type' in err &&
+        err.type === 'entity.parse.failed'
+    ) {
+        res.status(400).json({
+            message: 'Invalid JSON request body'
+        })
+        return
+    }
+
+    // Handle unexpected errors
+    console.error(err)
+
+    res.status(500).json({
+        message: 'Internal Server Error'
+    })
+})
+
+
+
 
 app.listen(PORT, () => {console.log(`listening on port: ${PORT}`)})
 
@@ -24,12 +67,18 @@ Method	      Route	                Purpose
 POST	/api/auth/register	        Register
 POST	/api/auth/login	            Login
 POST	/api/auth/logout	        Logout
-GET	    /api/products	            All products
-GET	    /api/products/brand/:brand	Brand filter
+GET	    DONE---/api/products	            All products
+GET	    DONE---/api/products/brand/:brand	Brand filter
 GET	    /api/cart	                View cart
 POST	/api/cart/items	            Add to cart
 PATCH	/api/cart/items/:id	        Update quantity
 DELETE	/api/cart/items/:id	        Remove from cart
 POST	/api/orders	                Simulated checkout
-GET	    /api/orders/:id	            Order confirmation
+GET	    DONE---/api/orders/:id	            Order confirmation
+
+query params -----   
+     1. search by model where it matches LIKE %what user types%
+     2. order by year high to low or low to high
+     3. order by price high to low or low to high
+     4. order by brand
 */

@@ -1,4 +1,12 @@
 import express from 'express'
+import { getProducts, getSingleProduct } from '../handlers/productHandlers.ts'
 
 
-const productsRouter = express.Router()
+export const productsRouter = express.Router()
+
+
+productsRouter.get('/', getProducts)
+
+productsRouter.get('/:id', getSingleProduct)
+
+
