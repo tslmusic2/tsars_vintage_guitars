@@ -10,3 +10,9 @@ export type Product = {
 }
 
 export type Products = Product[]
+
+export type UserInfo = {
+    id: number,
+    email: string,
+    password_hash: string
+}

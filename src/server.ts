@@ -1,4 +1,5 @@
 import express from 'express'
+import session from 'express-session'
 import cors from 'cors'
 import { initializeDatabase } from './data/database.ts'
 import { productsRouter } from './routers/productRoutes.ts'
@@ -13,6 +14,23 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 await initializeDatabase()
+
+const sessionSecret = process.env.SESSION_SECRET
+if (!sessionSecret) {
+    throw new Error('SESSION_SECRET is missing from environment variables')
+}
+
+app.use(session({
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60 * 2
+    }
+}))
 
 
 app.use('/api/products', productsRouter)
@@ -64,9 +82,9 @@ app.listen(PORT, () => {console.log(`listening on port: ${PORT}`)})
 
 /*
 Method	      Route	                Purpose
-POST	/api/auth/register	        Register
-POST	/api/auth/login	            Login
-POST	/api/auth/logout	        Logout
+POST	DONE---/api/auth/register	        Register
+POST	DONE---/api/auth/login	            Login
+POST	DONE---/api/auth/logout	            Logout
 GET	    DONE---/api/products	            All products
 GET	    DONE---/api/products/brand/:brand	Brand filter
 GET	    /api/cart	                View cart
