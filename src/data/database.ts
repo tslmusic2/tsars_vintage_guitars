@@ -17,3 +17,19 @@ export async function initializeDatabase() {
     await db.exec(schema)
 
 }
+
+
+export async function openDatabase() {
+
+
+    const connection = await open({
+        filename: './src/data/vintageGuitars.db',
+        driver: sqlite3.Database
+    })
+
+    await connection.exec('PRAGMA foreign_keys = ON')
+
+    return connection
+
+
+}

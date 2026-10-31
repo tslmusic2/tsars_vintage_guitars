@@ -4,6 +4,8 @@ import cors from 'cors'
 import { initializeDatabase } from './data/database.ts'
 import { productsRouter } from './routers/productRoutes.ts'
 import { authRouter } from './routers/authRoutes.ts'
+import { cartRouter } from './routers/cartRoutes.ts'
+import { ordersRouter } from './routers/ordersRoutes.ts'
 import type { Request, Response, NextFunction } from 'express'
 
 
@@ -36,6 +38,10 @@ app.use(session({
 app.use('/api/products', productsRouter)
 
 app.use('/api/auth', authRouter)
+
+app.use('/api/cart', cartRouter)
+
+app.use('/api/orders', ordersRouter)
 
 
 app.use((req, res) => {
@@ -87,10 +93,10 @@ POST	DONE---/api/auth/login	            Login
 POST	DONE---/api/auth/logout	            Logout
 GET	    DONE---/api/products	            All products
 GET	    DONE---/api/products/brand/:brand	Brand filter
-GET	    /api/cart	                View cart
-POST	/api/cart/items	            Add to cart
-PATCH	/api/cart/items/:id	        Update quantity
-DELETE	/api/cart/items/:id	        Remove from cart
+GET	    DONE---/api/cart	                View cart
+POST	DONE---/api/cart/items	            Add to cart
+PATCH	DONE---/api/cart/items/:id	        Update quantity
+DELETE	DONE---/api/cart/items/:id	        Remove from cart
 POST	/api/orders	                Simulated checkout
 GET	    DONE---/api/orders/:id	            Order confirmation
 
